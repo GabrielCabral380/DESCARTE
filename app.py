@@ -3452,6 +3452,6 @@ def about():
 
 
 if __name__ == "__main__":
-    host = os.getenv("DESCARTE_HOST", "127.0.0.1")
-    port = int(os.getenv("DESCARTE_PORT", "5000"))
+    host = os.getenv("DESCARTE_HOST") or ("0.0.0.0" if os.getenv("PORT") else "127.0.0.1")
+    port = int(os.getenv("PORT", os.getenv("DESCARTE_PORT", "5000")))
     app.run(host=host, port=port, debug=os.getenv("DESCARTE_DEBUG", "0") == "1")
