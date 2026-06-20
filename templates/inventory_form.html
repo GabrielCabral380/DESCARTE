@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>{{ 'Editar item' if item else 'Cadastrar item de estoque' }}</h1>
+<section class="notice">Use esta tela para peças/equipamentos reaproveitados. A origem pode ser vinculada ao equipamento descartado que deu origem à peça.</section>
+<form method="post" enctype="multipart/form-data" class="form-grid">
+  <label>Código<input name="item_code" required value="{{ item.item_code if item else '' }}"></label>
+  <label>Nome<input name="name" required value="{{ item.name if item else '' }}"></label>
+  <label>Categoria<input name="category" value="{{ item.category if item else '' }}"></label>
+  <label>Quantidade<input type="number" name="quantity" value="{{ item.quantity if item else 0 }}"></label>
+  <label>Quantidade mínima<input type="number" name="min_quantity" value="{{ item.min_quantity if item else 0 }}"></label>
+  <label>Unidade<input name="unit" value="{{ item.unit if item else 'un' }}"></label>
+  <label>Local<input name="location" value="{{ item.location if item else '' }}"></label>
+  <label>Fornecedor<input name="supplier" value="{{ item.supplier if item else '' }}"></label>
+  <label>Custo<input type="number" step="0.01" name="cost" value="{{ item.cost if item else 0 }}"></label>
+
+  <label class="wide">Origem do equipamento descartado
+    <select name="origin_equipment_id" id="origin_equipment_id">
+      <option value="">Nenhuma / origem manual</option>
+      {% for e in equipments %}
+      <option value="{{ e.id }}" {% if item and item.origin_equipment_id == e.id %}selected{% endif %}
+        data-type="{{ e.type }}" data-brand="{{ e.brand }}" data-model="{{ e.model }}" data-serial="{{ e.serial }}" data-patrimony="{{ e.patrimony }}">
+        #{{ e.id }} {{ e.type }} {{ e.brand }} {{ e.model }} · Pat: {{ e.patrimony }} · Serial: {{ e.serial }}
+      </option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Tipo de origem<input id="origin_equipment_type" name="origin_equipment_type" value="{{ item.origin_equipment_type if item else '' }}"></label>
+  <label>Marca de origem<input id="origin_brand" name="origin_brand" value="{{ item.origin_brand if item else '' }}"></label>
+  <label>Modelo de origem<input id="origin_model" name="origin_model" value="{{ item.origin_model if item else '' }}"></label>
+  <label>Serial de origem<input id="origin_serial" name="origin_serial" value="{{ item.origin_serial if item else '' }}"></label>
+  <label>Patrimônio de origem<input id="origin_patrimony" name="origin_patrimony" value="{{ item.origin_patrimony if item else '' }}"></label>
+
+  <label class="wide">Descrição<textarea name="description">{{ item.description if item else '' }}</textarea></label>
+  <label class="wide">Fotos<input type="file" name="photos" multiple accept="image/*"></label>
+  <div class="wide actions"><button class="btn primary">Salvar</button><a class="btn" href="{{ url_for('inventory') }}">Voltar</a></div>
+</form>
+<script>
+const selectOrigem = document.getElementById('origin_equipment_id');
+if (selectOrigem) {
+  selectOrigem.addEventListener('change', function(){
+    const opt = this.options[this.selectedIndex];
+    if (!opt || !opt.value) return;
+    document.getElementById('origin_equipment_type').value = opt.dataset.type || '';
+    document.getElementById('origin_brand').value = opt.dataset.brand || '';
+    document.getElementById('origin_model').value = opt.dataset.model || '';
+    document.getElementById('origin_serial').value = opt.dataset.serial || '';
+    document.getElementById('origin_patrimony').value = opt.dataset.patrimony || '';
+  });
+}
+</script>
+{% endblock %}

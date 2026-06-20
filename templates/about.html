@@ -1,0 +1,6 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Sobre</h1>
+<section class="panel"><p>Sistema web de descarte convertido do programa desktop original. Não contém funções do projeto JARVIS.</p><p>Laudos: pasta local <code>LAUDOS_GOOGLE_DRIVE</code>; integração Drive por conta de serviço opcional.</p></section>
+<section class="panel"><h2>Dependências</h2><table><tr><th>Pacote</th><th>Status</th></tr>{% for k,v in deps.items() %}<tr><td>{{ k }}</td><td>{{ 'OK' if v else 'Ausente' }}</td></tr>{% endfor %}</table></section>
+{% endblock %}

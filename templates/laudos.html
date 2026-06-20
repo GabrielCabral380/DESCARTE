@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Laudos técnicos</h1>
+<section class="notice">Destino local: <strong>LAUDOS_GOOGLE_DRIVE</strong>. Pasta Drive configurada: {{ drive_url }}. Os arquivos são gerados em Word + PDF com data, hora e nome do técnico no nome do arquivo.</section>
+{% if duplicates %}<section class="flash danger">Atenção: existem hashes duplicados. Use a verificação do sistema para corrigir.</section>{% endif %}
+<section class="panel">
+<h2>Gerar laudos em lote</h2>
+<form method="post" action="{{ url_for('laudos_generate_batch') }}">
+  <div class="actions"><label class="check"><input type="checkbox" onclick="toggleAll(this,'equipment_ids')"> Selecionar todos</label><button class="btn primary" type="submit">Gerar laudos selecionados Word + PDF</button><a class="btn" href="{{ url_for('laudo_templates') }}">Modelos Word</a></div>
+  <table><thead><tr><th></th><th>ID</th><th>Equipamento</th><th>Patrimônio</th><th>Serial</th><th>Chamado</th><th>Local</th><th>Técnico</th></tr></thead><tbody>
+  {% for e in equipment_rows %}
+  <tr><td><input type="checkbox" name="equipment_ids" value="{{ e.id }}"></td><td>#{{ e.id }}</td><td>{{ e.type }} {{ e.brand }} {{ e.model }}</td><td>{{ e.patrimony }}</td><td>{{ e.serial }}</td><td>{{ e.ticket }}</td><td>{{ e.location }}</td><td>{{ e.created_by }}</td></tr>
+  {% endfor %}
+  </tbody></table>
+</form>
+</section>
+<section class="panel">
+<h2>Laudos já gerados</h2>
+<div class="actions"><a class="btn" href="{{ url_for('reports') }}">Relatórios e laudos</a><a class="btn" href="{{ url_for('laudo_templates') }}">Modelos Word</a></div>
+<table><thead><tr><th>ID</th><th>Equipamento</th><th>Word</th><th>PDF</th><th>SHA-256 PDF</th><th>Status Drive</th><th>Data</th><th>Ações</th></tr></thead><tbody>
+{% for r in rows %}<tr><td>#{{ r.id }}</td><td>#{{ r.equipment_id }} {{ r.type }} {{ r.brand }} {{ r.model }}</td><td>{{ r.word_filename or '-' }}</td><td>{{ r.filename }}</td><td><code>{{ r.sha256[:16] }}...</code></td><td>{{ r.drive_status }}</td><td>{{ r.generated_at }}</td><td><a href="{{ url_for('laudo_download_kind', laudo_id=r.id, kind='word') }}">Word</a> · <a href="{{ url_for('laudo_download_kind', laudo_id=r.id, kind='pdf') }}">PDF</a> · <a href="{{ url_for('laudo_package_download', laudo_id=r.id) }}">Pacote</a></td></tr>{% endfor %}
+</tbody></table>
+</section>
+{% endblock %}

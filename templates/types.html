@@ -1,0 +1,5 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Tipos personalizados e avaliações padrão</h1><form method="post" class="form-grid single"><input name="name" placeholder="Tipo"><textarea name="assessment" placeholder="Avaliação técnica padrão"></textarea><button class="btn primary">Adicionar</button></form>
+<section class="panel"><table><tr><th>Tipo</th><th>Avaliação</th><th>Ativo</th></tr>{% for r in rows %}<tr><td>{{ r.name }}</td><td>{{ r.assessment }}</td><td>{{ r.active }}</td></tr>{% endfor %}</table></section>
+{% endblock %}

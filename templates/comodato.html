@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Comodato / SharePoint cache</h1>
+{% if not pypdf %}<div class="flash warning">PyPDF2 não instalado; extração de PDF ficará indisponível.</div>{% endif %}
+<section class="panel grid2"><form method="post" enctype="multipart/form-data"><h2>Importar PDFs</h2><input type="hidden" name="action" value="upload"><input type="file" name="pdfs" multiple accept=".pdf"><button class="btn primary">Processar PDFs</button></form><form method="post"><h2>Pesquisar cache</h2><input type="hidden" name="action" value="search"><input name="term" placeholder="Patrimônio, serial, CPF, RG, chamado ou nome"><button class="btn">Buscar</button></form></section>
+{% if result_rows %}<section class="panel"><h2>Resultados</h2>{% set rows = result_rows %}{% include 'comodato_table.html' %}</section>{% endif %}
+<section class="panel"><h2>Recentes</h2>{% set rows = recent %}{% include 'comodato_table.html' %}</section>
+{% endblock %}

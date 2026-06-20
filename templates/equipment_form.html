@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>{{ 'Editar equipamento' if equipment else 'Cadastrar equipamento descartado' }}</h1>
+<form method="post" enctype="multipart/form-data" class="form-grid">
+  <label>Tipo<select name="type" required>{% for t in lists.types %}<option value="{{ t }}" {% if equipment and equipment.type==t %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></label>
+  <label>Marca<input name="brand" value="{{ equipment.brand if equipment else '' }}"></label>
+  <label>Modelo<input name="model" value="{{ equipment.model if equipment else '' }}"></label>
+  <label>Patrimônio<input name="patrimony" value="{{ equipment.patrimony if equipment else '' }}"></label>
+  <label>Nº Série<input name="serial" value="{{ equipment.serial if equipment else '' }}"></label>
+  <label>Chamado<input name="ticket" value="{{ equipment.ticket if equipment else '' }}"></label>
+  <label>Local<select name="location"><option value="">Selecione...</option>{% for l in lists.locations %}<option value="{{ l }}" {% if equipment and equipment.location==l %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></label>
+  <label>Novo local de descarte<input name="new_location" placeholder="Digite para cadastrar e usar neste equipamento"></label>
+  <label>Técnico<select name="created_by">{% for t in lists.techs %}<option {% if equipment and equipment.created_by==t %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></label>
+  <label>Status<select name="status">{% for s in ['Descartado','Em análise','Excluído'] %}<option {% if equipment and equipment.status==s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></label>
+  <label class="check"><input type="checkbox" name="reused" {% if equipment and equipment.reused %}checked{% endif %}> Equipamento com peças reaproveitadas</label>
+  <label class="wide">Avaliação técnica<textarea name="assessment" rows="6">{{ equipment.assessment if equipment else '' }}</textarea></label>
+  <label class="check"><input type="checkbox" name="notes_visible" {% if equipment and equipment.notes_visible %}checked{% endif %}> Tornar notas visíveis nos relatórios</label>
+  <label class="wide">Notas adicionais<textarea name="notes" rows="4">{{ equipment.notes if equipment else '' }}</textarea></label>
+  <label class="wide">Fotos<input type="file" name="photos" multiple accept="image/*"></label>
+  <div class="wide actions"><button class="btn primary" type="submit">Salvar</button><a class="btn" href="{{ url_for('equipments') }}">Voltar</a></div>
+</form>
+<script>
+const assessments = {{ lists.assessments|tojson }};
+const typeSel = document.querySelector('select[name=type]');
+const txt = document.querySelector('textarea[name=assessment]');
+typeSel?.addEventListener('change',()=>{ if(!txt.value.trim() && assessments[typeSel.value]) txt.value = assessments[typeSel.value]; });
+</script>
+{% endblock %}

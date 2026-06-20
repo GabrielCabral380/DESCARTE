@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ app_name }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+{% if current_user %}
+<aside class="sidebar">
+  <div class="brand">DESCARTE<br><span>WEB ENTERPRISE</span></div>
+  <nav>
+    <a href="{{ url_for('dashboard') }}">Painel</a>
+    <a href="{{ url_for('equipments') }}">Equipamentos</a>
+    <a href="{{ url_for('equipment_new') }}">Cadastrar descarte</a>
+    <a href="{{ url_for('reports') }}">Relatórios e laudos</a>
+    <a href="{{ url_for('laudo_templates') }}">Modelos de laudo</a>
+    <a href="{{ url_for('laudos') }}">Laudos</a>
+    <a href="{{ url_for('inventory') }}">Estoque</a>
+    <a href="{{ url_for('inventory_movements') }}">Movimentos do estoque</a>
+    <a href="{{ url_for('inventory_instock') }}">Entradas</a>
+    <a href="{{ url_for('inventory_outstock') }}">Saídas</a>
+    <a href="{{ url_for('import_docx') }}">Importar DOCX</a>
+    <a href="{{ url_for('comodato') }}">Comodato</a>
+    <a href="{{ url_for('backup_page') }}">Backup/Merge</a>
+    <a href="{{ url_for('data_verification') }}">Verificação</a>
+    <a href="{{ url_for('audit') }}">Auditoria</a>
+    <a href="{{ url_for('users') }}">Usuários</a>
+    <a href="{{ url_for('settings') }}">Configurações</a>
+    <a href="{{ url_for('about') }}">Sobre</a>
+  </nav>
+</aside>
+{% endif %}
+<main class="main {% if not current_user %}login-main{% endif %}">
+  {% if current_user %}
+  <header class="topbar">
+    <div><strong>{{ current_user['name'] }}</strong> · {{ current_user['username'] }}</div>
+    <a class="btn small" href="{{ url_for('logout') }}">Sair</a>
+  </header>
+  {% endif %}
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <section class="flash-wrap">
+      {% for category, message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}
+    </section>
+    {% endif %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+<script>
+function toggleAll(source, name){ document.querySelectorAll('input[name="'+name+'"]').forEach(cb => cb.checked = source.checked); }
+{% if current_user %}
+(function(){
+  const enabled = {{ 'true' if backup_auto_enabled == '1' else 'false' }};
+  const idleMs = Math.max(1, parseInt('{{ backup_idle_minutes|default("10") }}', 10) || 10) * 60 * 1000;
+  if (!enabled) return;
+  let timer = null;
+  let pending = false;
+  const ping = () => {
+    if (pending) return;
+    pending = true;
+    fetch("{{ url_for('backup_auto') }}", {
+      method: 'POST',
+      headers: { 'X-Requested-With': 'fetch' }
+    }).catch(() => null).finally(() => { pending = false; });
+  };
+  const reset = () => {
+    clearTimeout(timer);
+    timer = setTimeout(ping, idleMs);
+  };
+  ['mousemove', 'keydown', 'click', 'touchstart', 'scroll'].forEach((ev) => document.addEventListener(ev, reset, { passive: true }));
+  reset();
+})();
+{% endif %}
+</script>
+</body>
+</html>

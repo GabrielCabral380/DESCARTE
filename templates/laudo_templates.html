@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Modelos Word de laudo</h1>
+<section class="notice">O laudo usa o mesmo fluxo do programa original: o modelo .docx é preenchido com dados, fotos e assinatura, depois o sistema gera Word + PDF no mesmo processo.</section>
+<section class="panel">
+<h2>Importar modelo Word</h2>
+<form method="post" enctype="multipart/form-data" class="form-grid">
+  <input type="hidden" name="action" value="upload">
+  <label class="wide">Arquivo .docx<input type="file" name="template" accept=".docx" required></label>
+  <div class="wide"><button class="btn primary">Importar e usar este modelo</button></div>
+</form>
+</section>
+<section class="panel">
+<h2>Modelos cadastrados</h2>
+<p>Modelo ativo: <code>{{ active or 'modelo padrão interno' }}</code></p>
+<table><thead><tr><th>Arquivo</th><th>Ação</th></tr></thead><tbody>
+{% for t in templates %}
+<tr><td>{{ t.name }}</td><td><form method="post" class="inline"><input type="hidden" name="action" value="select"><input type="hidden" name="template_name" value="{{ t.name }}"><button class="btn small">Selecionar</button></form></td></tr>
+{% endfor %}
+</tbody></table>
+<form method="post" onsubmit="return confirm('Remover modelo ativo e usar modelo padrão?')"><input type="hidden" name="action" value="clear"><button class="btn danger">Usar modelo padrão</button></form>
+</section>
+<section class="panel">
+<h2>Campos aceitos no modelo</h2>
+<p>Use estes marcadores no Word:</p>
+<code>{EQUIPAMENTO}</code> <code>{MARCA}</code> <code>{MODELO}</code> <code>{PATRIMONIO}</code> <code>{N_SERIE}</code> <code>{LOCAL_DE_DESCARTE}</code> <code>{AVALIACAO}</code> <code>{CHAMADO}</code> <code>{DATA}</code> <code>{HORA}</code> <code>{REAPROVEITADO}</code> <code>{TECNICO}</code> <code>{TELEFONE_TECNICO}</code> <code>{NOTAS}</code> <code>{ASSINATURA}</code> <code>{FOTO}</code>
+</section>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Painel</h1>
+<section class="cards">
+  <div class="card"><span>Equipamentos</span><strong>{{ stats.equipments }}</strong></div>
+  <div class="card"><span>Reaproveitados</span><strong>{{ stats.reused }}</strong></div>
+  <div class="card"><span>Itens estoque</span><strong>{{ stats.inventory }}</strong></div>
+  <div class="card"><span>Abaixo mínimo</span><strong>{{ stats.low_stock }}</strong></div>
+  <div class="card"><span>Laudos</span><strong>{{ stats.laudos }}</strong></div>
+  <div class="card"><span>Usuários</span><strong>{{ stats.users }}</strong></div>
+</section>
+<section class="panel">
+  <h2>Últimos equipamentos</h2>
+  <table><thead><tr><th>ID</th><th>Tipo</th><th>Marca/Modelo</th><th>Patrimônio</th><th>Serial</th><th>Data</th></tr></thead><tbody>
+  {% for r in latest %}<tr><td><a href="{{ url_for('equipment_view', equipment_id=r.id) }}">#{{ r.id }}</a></td><td>{{ r.type }}</td><td>{{ r.brand }} {{ r.model }}</td><td>{{ r.patrimony }}</td><td>{{ r.serial }}</td><td>{{ r.created_at }}</td></tr>{% endfor %}
+  </tbody></table>
+</section>
+<section class="panel">
+  <h2>Últimos movimentos de estoque</h2>
+  <table><thead><tr><th>Data</th><th>Item</th><th>Tipo</th><th>Qtd</th><th>Referência</th></tr></thead><tbody>
+  {% for m in movements %}<tr><td>{{ m.performed_at }}</td><td>{{ m.item_code }} - {{ m.name }}</td><td>{{ m.movement_type }}</td><td>{{ m.quantity }}</td><td>{{ m.reference }}</td></tr>{% endfor %}
+  </tbody></table>
+</section>
+{% endblock %}

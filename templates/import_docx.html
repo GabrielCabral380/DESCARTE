@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Importar laudos de arquivos DOCX</h1>
+<section class="panel">
+<form method="post" enctype="multipart/form-data" class="form-grid single">
+  <label>Arquivos DOCX<input type="file" name="docx_files" multiple accept=".docx" required></label>
+  <label>Local padrão<select name="default_location"><option value="">Usar do documento</option>{% for l in lists.locations %}<option>{{ l }}</option>{% endfor %}</select></label>
+  <label>Duplicados<select name="duplicate_behavior"><option value="ignore">Ignorar duplicados</option><option value="overwrite">Sobrescrever duplicados</option></select></label>
+  <button class="btn primary">Importar</button>
+</form>
+</section>
+{% if results %}<section class="panel"><h2>Resultado</h2><p>Sucesso: {{ results.sucesso }} · Ignorados: {{ results.ignorados }} · Falhas: {{ results.falha }}</p><ul>{% for d in results.detalhes %}<li>{{ d }}</li>{% endfor %}</ul></section>{% endif %}
+{% endblock %}

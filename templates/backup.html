@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Backup, restauração e merge ZIP</h1>
+<section class="panel grid2">
+  <form method="post" action="{{ url_for('backup_create') }}">
+    <h2>Backup local</h2>
+    <p>Gera um ZIP com banco, uploads, laudos, relatórios, ZPL e espelho.</p>
+    <button class="btn primary">Gerar ZIP local</button>
+  </form>
+  <form method="post" action="{{ url_for('backup_drive_create') }}">
+    <h2>Backup no Google Drive</h2>
+    <p>Envia o ZIP mais recente para a pasta configurada no Drive.</p>
+    <button class="btn primary">Enviar para o Drive</button>
+  </form>
+</section>
+
+<section class="panel grid2">
+  <form method="post" action="{{ url_for('backup_validate') }}" enctype="multipart/form-data">
+    <h2>Validar ZIP</h2>
+    <input type="file" name="backup" accept=".zip" required>
+    <button class="btn">Validar</button>
+  </form>
+  <form method="post" action="{{ url_for('backup_import_merge') }}" enctype="multipart/form-data">
+    <h2>Importar/merge de ZIP</h2>
+    <input type="file" name="backup" accept=".zip" required>
+    <select name="strategy">
+      <option value="new_only">Apenas novos dados</option>
+      <option value="overwrite">Sobrescrever duplicados</option>
+      <option value="smart">Merge inteligente</option>
+    </select>
+    <button class="btn primary">Importar com rollback seguro</button>
+  </form>
+</section>
+
+<section class="panel grid2">
+  <form method="post" action="{{ url_for('backup_drive_restore') }}">
+    <h2>Restaurar do Google Drive</h2>
+    <p>Busca o backup mais recente no Drive e faz merge seguro sem duplicar registros-chave.</p>
+    <button class="btn danger">Restaurar agora</button>
+  </form>
+  <div>
+    <h2>Status do Drive</h2>
+    <p><strong>Drive disponível:</strong> {{ 'Sim' if drive_available else 'Não' }}</p>
+    <p><strong>Pasta:</strong> {{ config.get('backup_drive_folder_id','') }}</p>
+    <p><strong>URL:</strong> <a href="{{ config.get('backup_drive_folder_url','') }}" target="_blank" rel="noreferrer">abrir pasta</a></p>
+    <p><strong>Backup automático:</strong> {{ 'Ativado' if config.get('backup_auto_enabled','1') == '1' else 'Desativado' }}</p>
+    <p><strong>Inatividade:</strong> {{ config.get('backup_idle_minutes','10') }} min</p>
+    <p><strong>Último backup:</strong> {{ config.get('last_drive_backup_at','-') or '-' }}</p>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Backups recentes</h2>
+  <table>
+    <thead><tr><th>Arquivo</th><th>Tamanho</th><th>Data</th></tr></thead>
+    <tbody>
+      {% for b in backups %}
+      <tr>
+        <td>{{ b.name }}</td>
+        <td>{{ (b.stat().st_size/1024/1024)|round(2) }} MB</td>
+        <td>{{ b.stat().st_mtime|int }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-head"><h1>Movimentos de estoque</h1><a class="btn" href="{{ url_for('inventory') }}">Voltar ao estoque</a></div>
+<form method="get" class="filters">
+  <select name="tipo">
+    <option value="todos" {% if movement_type == 'todos' %}selected{% endif %}>Todos</option>
+    <option value="entrada" {% if movement_type == 'entrada' %}selected{% endif %}>Entradas</option>
+    <option value="saida" {% if movement_type == 'saida' %}selected{% endif %}>Saídas</option>
+    <option value="ajuste" {% if movement_type == 'ajuste' %}selected{% endif %}>Ajustes</option>
+  </select>
+  <input name="q" placeholder="Buscar código, item, chamado, serial ou patrimônio" value="{{ q }}">
+  <button class="btn">Filtrar</button>
+  <a class="btn" href="{{ url_for('inventory_movements_csv') }}">Exportar CSV completo</a>
+  <a class="btn" href="{{ url_for('inventory_outstock_csv') }}">CSV de saídas</a>
+</form>
+<section class="panel">
+<table><thead><tr><th>Data</th><th>Tipo</th><th>Item</th><th>Qtd</th><th>Referência</th><th>Chamado</th><th>Técnico</th><th>Destino/Alvo</th><th>Notas</th></tr></thead><tbody>
+{% for r in rows %}
+<tr><td>{{ r.performed_at }}</td><td>{{ r.movement_type }}</td><td>{{ r.item_code }} - {{ r.name }}</td><td>{{ r.quantity }} {{ r.unit }}</td><td>{{ r.reference }}</td><td>{{ r.ticket }}</td><td>{{ r.performed_by }}</td><td>{{ r.target_brand }} {{ r.target_model }} {{ r.target_serial }} {{ r.target_patrimony }}</td><td>{{ r.notes }}</td></tr>
+{% endfor %}
+</tbody></table>
+</section>
+{% endblock %}

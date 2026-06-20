@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>{{ 'Editar usuário' if user else 'Cadastrar usuário' }}</h1>
+<form method="post" enctype="multipart/form-data" class="form-grid">
+  <label>Login<input name="username" required value="{{ user.username if user else '' }}"></label>
+  <label>Nome<input name="name" required value="{{ user.name if user else '' }}"></label>
+  <label>Senha{% if user %}<small> deixe em branco para manter</small>{% endif %}<input type="password" name="password" {% if not user %}required{% endif %}></label>
+  <label>Telefone<input name="phone" value="{{ user.phone if user else '' }}"></label>
+  <label>Email<input name="email" value="{{ user.email if user else '' }}"></label>
+  <label class="wide">Assinatura{% if current_user['username'] == 'Gabriel' %}<small> opcional para cadastro feito pelo Gabriel</small>{% else %}<small> obrigatória</small>{% endif %}<input type="file" name="signature" accept="image/*" {% if not user and current_user['username'] != 'Gabriel' %}required{% endif %}></label>
+  {% for p,label in [('can_register','Cadastrar equipamentos'),('can_edit','Editar'),('can_delete','Excluir'),('can_generate_reports','Gerar relatórios/laudos'),('can_manage_inventory','Gerenciar estoque'),('can_manage_technicians','Gerenciar usuários'),('can_view_audit','Ver auditoria'),('active','Ativo')] %}
+  <label class="check"><input type="checkbox" name="{{ p }}" {% if (user and user[p]) or (not user and p in ['can_register','can_edit','can_generate_reports','active']) %}checked{% endif %}> {{ label }}</label>
+  {% endfor %}
+  <div class="wide actions"><button class="btn primary">Salvar</button><a class="btn" href="{{ url_for('users') }}">Voltar</a></div>
+</form>
+{% endblock %}

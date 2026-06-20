@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-head">
+  <h1>Estoque de peças/equipamentos reaproveitados</h1>
+  <a class="btn primary" href="{{ url_for('inventory_new') }}">Novo item</a>
+</div>
+<section class="cards">
+  <div class="card"><strong>{{ stats.ativos }}</strong><span>Itens ativos</span></div>
+  <div class="card {% if stats.baixo %}danger-card{% endif %}"><strong>{{ stats.baixo }}</strong><span>Abaixo do mínimo</span></div>
+  <div class="card"><strong>{{ stats.entradas }}</strong><span>Entradas</span></div>
+  <div class="card"><strong>{{ stats.saidas }}</strong><span>Saídas</span></div>
+  <div class="card"><strong>{{ stats.ajustes }}</strong><span>Ajustes</span></div>
+</section>
+<form method="get" class="filters">
+  <input name="q" placeholder="Buscar item, origem, serial ou patrimônio" value="{{ request.args.get('q','') }}">
+  <label class="check"><input type="checkbox" name="low" value="1" {% if low_only %}checked{% endif %}> Só abaixo do mínimo</label>
+  <button class="btn">Buscar</button>
+  <a class="btn" href="{{ url_for('inventory') }}">Limpar</a>
+</form>
+<section class="panel">
+<div class="actions">
+  <a class="btn" href="{{ url_for('inventory_movements') }}">Todos os movimentos</a>
+  <a class="btn" href="{{ url_for('inventory_instock') }}">Entradas</a>
+  <a class="btn" href="{{ url_for('inventory_outstock') }}">Saídas</a>
+  <a class="btn" href="{{ url_for('inventory_csv') }}">CSV</a>
+  <a class="btn" href="{{ url_for('inventory_excel') }}">Excel</a>
+  <a class="btn" href="{{ url_for('inventory_pdf') }}">PDF</a>
+</div>
+<table>
+<thead><tr><th>Código</th><th>Nome</th><th>Categoria</th><th>Qtd</th><th>Mín.</th><th>Un.</th><th>Local</th><th>Origem</th><th>Custo</th><th>Ações</th></tr></thead>
+<tbody>
+{% for r in rows %}
+<tr class="{% if r.quantity <= r.min_quantity %}low{% endif %}">
+  <td>{{ r.item_code }}</td>
+  <td>{{ r.name }}</td>
+  <td>{{ r.category }}</td>
+  <td>{{ r.quantity }}</td>
+  <td>{{ r.min_quantity }}</td>
+  <td>{{ r.unit }}</td>
+  <td>{{ r.location }}</td>
+  <td>{% if r.origin_equipment_id %}#{{ r.origin_equipment_id }} {{ r.origin_brand }} {{ r.origin_model }} {{ r.origin_serial }} {{ r.origin_patrimony }}{% else %}-{% endif %}</td>
+  <td>{{ '%.2f'|format(r.cost or 0) }}</td>
+  <td class="actions">
+    <a href="{{ url_for('inventory_view', item_id=r.id) }}">Ver</a>
+    <a href="{{ url_for('inventory_movement', item_id=r.id, tipo='entrada') }}">Entrada</a>
+    <a href="{{ url_for('inventory_movement', item_id=r.id, tipo='saida') }}">Saída</a>
+    <a href="{{ url_for('inventory_movement', item_id=r.id, tipo='ajuste') }}">Ajuste</a>
+    <a href="{{ url_for('inventory_edit', item_id=r.id) }}">Editar</a>
+    <a href="{{ url_for('label_inventory', item_id=r.id) }}">ZPL</a>
+  </td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</section>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Movimento de estoque: {{ item.item_code }} - {{ item.name }}</h1>
+<p>Saldo atual: <strong>{{ item.quantity }} {{ item.unit }}</strong></p>
+<form method="post" class="form-grid">
+  <label>Tipo
+    <select name="movement_type" id="movement_type">
+      <option value="entrada" {% if default_type == 'entrada' %}selected{% endif %}>Entrada - adicionar ao estoque</option>
+      <option value="saida" {% if default_type == 'saida' %}selected{% endif %}>Saída - remover do estoque</option>
+      <option value="ajuste" {% if default_type == 'ajuste' %}selected{% endif %}>Ajuste de saldo</option>
+    </select>
+  </label>
+  <label>Quantidade<input type="number" name="quantity" min="1" required></label>
+  <label>Referência / OS / Chamado<input name="reference"></label>
+  <label>Chamado<input name="ticket"></label>
+  <label>Técnico do chamado<input name="chamado_technician" value="{{ current_user['name'] }}"></label>
+  <label class="wide">Equipamento relacionado
+    <select name="equipment_id" id="equipment_id">
+      <option value="">Nenhum</option>
+      {% for e in equipments %}
+      <option value="{{ e.id }}" data-model="{{ e.model }}" data-brand="{{ e.brand }}" data-serial="{{ e.serial }}" data-patrimony="{{ e.patrimony }}">
+        #{{ e.id }} {{ e.type }} {{ e.brand }} {{ e.model }} · Pat: {{ e.patrimony }} · Serial: {{ e.serial }}
+      </option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Modelo alvo<input id="target_model" name="target_model"></label>
+  <label>Marca alvo<input id="target_brand" name="target_brand"></label>
+  <label>Serial alvo<input id="target_serial" name="target_serial"></label>
+  <label>Patrimônio alvo<input id="target_patrimony" name="target_patrimony"></label>
+  <label class="wide">Notas<textarea name="notes"></textarea></label>
+  <div class="wide actions"><button class="btn primary">Registrar movimento</button><a class="btn" href="{{ url_for('inventory') }}">Voltar</a></div>
+</form>
+<script>
+const equipSelect = document.getElementById('equipment_id');
+if (equipSelect) {
+  equipSelect.addEventListener('change', function(){
+    const opt = this.options[this.selectedIndex];
+    if (!opt || !opt.value) return;
+    document.getElementById('target_model').value = opt.dataset.model || '';
+    document.getElementById('target_brand').value = opt.dataset.brand || '';
+    document.getElementById('target_serial').value = opt.dataset.serial || '';
+    document.getElementById('target_patrimony').value = opt.dataset.patrimony || '';
+  });
+}
+</script>
+{% endblock %}

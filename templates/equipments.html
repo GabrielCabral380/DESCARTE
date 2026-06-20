@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-head"><h1>Equipamentos</h1><a class="btn primary" href="{{ url_for('equipment_new') }}">Novo descarte</a></div>
+<form class="filters" method="get">
+  <input name="q" placeholder="Busca geral" value="{{ request.args.get('q','') }}">
+  <select name="type"><option>Todos</option>{% for t in lists.types %}<option {% if request.args.get('type')==t %}selected{% endif %}>{{ t }}</option>{% endfor %}</select>
+  <select name="reused"><option>Todos</option><option {% if request.args.get('reused')=='Sim' %}selected{% endif %}>Sim</option><option {% if request.args.get('reused')=='Não' %}selected{% endif %}>Não</option></select>
+  <select name="created_by">{% for t in technicians %}<option {% if request.args.get('created_by')==t %}selected{% endif %}>{{ t }}</option>{% endfor %}</select>
+  <select name="location"><option>Todos</option>{% for l in lists.locations %}<option {% if request.args.get('location')==l %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+  <select name="date_filter"><option>Todos</option>{% for d in ['Hoje','Ontem','Esta semana','Este mês','Personalizado'] %}<option {% if request.args.get('date_filter')==d %}selected{% endif %}>{{ d }}</option>{% endfor %}</select>
+  <input type="date" name="start_date" value="{{ request.args.get('start_date','') }}"><input type="date" name="end_date" value="{{ request.args.get('end_date','') }}">
+  <button class="btn" type="submit">Filtrar</button><a class="btn" href="{{ url_for('equipments') }}">Limpar</a>
+</form>
+<section class="panel">
+<form method="post" action="{{ url_for('laudos_generate_batch') }}">
+<div class="actions"><label class="check"><input type="checkbox" onclick="toggleAll(this,'equipment_ids')"> Selecionar todos</label><button class="btn primary" type="submit">Gerar laudos selecionados Word + PDF</button><a class="btn" href="{{ url_for('reports') }}">Relatórios</a></div>
+<table><thead><tr><th></th><th>ID</th><th>Tipo</th><th>Marca/Modelo</th><th>Patrimônio</th><th>Serial</th><th>Chamado</th><th>Local</th><th>Técnico</th><th>Ações</th></tr></thead><tbody>
+{% for r in rows %}<tr><td><input type="checkbox" name="equipment_ids" value="{{ r.id }}"></td><td>#{{ r.id }}</td><td>{{ r.type }}</td><td>{{ r.brand }} {{ r.model }}</td><td>{{ r.patrimony }}</td><td>{{ r.serial }}</td><td>{{ r.ticket }}</td><td>{{ r.location }}</td><td>{{ r.created_by }}</td><td class="actions"><a href="{{ url_for('equipment_view', equipment_id=r.id) }}">Ver</a><a href="{{ url_for('equipment_edit', equipment_id=r.id) }}">Editar</a><a href="{{ url_for('laudo_generate', equipment_id=r.id) }}">Laudo</a><a href="{{ url_for('label_equipment', equipment_id=r.id) }}">ZPL</a></td></tr>{% endfor %}
+</tbody></table>
+</form>
+</section>
+{% endblock %}

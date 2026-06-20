@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Configurações do sistema</h1>
+<section class="panel">
+<form method="post" class="form-grid">
+  <label>Organização<input name="organization_name" value="{{ config.get('organization_name','') }}"></label>
+  <label>Pasta local dos laudos<input name="laudo_output_dir" value="{{ config.get('laudo_output_dir','') }}"></label>
+  <label>Modelo Word ativo<input name="laudo_template_path" value="{{ config.get('laudo_template_path','') }}" placeholder="TEMPLATES/modelo.docx"></label>
+  <label>Google Drive URL<input name="drive_folder_url" value="{{ config.get('drive_folder_url','') }}"></label>
+  <label>Google Drive Folder ID<input name="drive_folder_id" value="{{ config.get('drive_folder_id','') }}"></label>
+  <label>Backup Drive URL<input name="backup_drive_folder_url" value="{{ config.get('backup_drive_folder_url','') }}"></label>
+  <label>Backup Drive Folder ID<input name="backup_drive_folder_id" value="{{ config.get('backup_drive_folder_id','') }}"></label>
+  <label>Backup automático a cada inatividade (min)<input type="number" min="1" name="backup_idle_minutes" value="{{ config.get('backup_idle_minutes','10') }}"></label>
+  <label class="check"><input type="checkbox" name="backup_auto_enabled" value="1" {% if config.get('backup_auto_enabled','1')=='1' %}checked{% endif %}> Backup automático no Drive</label>
+  <label>Último backup no Drive<input value="{{ config.get('last_drive_backup_at','') }}" readonly></label>
+  <label>Hash do último backup<input value="{{ config.get('last_drive_backup_db_hash','') }}" readonly></label>
+  <label>SharePoint/Comodato URL<input name="sharepoint_folder_url" value="{{ config.get('sharepoint_folder_url','') }}"></label>
+  <label>Nome impressora Zebra<input name="zebra_printer_name" value="{{ config.get('zebra_printer_name','') }}"></label>
+  <label>Tipo impressora<select name="printer_type"><option value="tcpip" {% if config.get('printer_type')=='tcpip' %}selected{% endif %}>TCP/IP</option><option value="usb" {% if config.get('printer_type')=='usb' %}selected{% endif %}>USB/driver</option></select></label>
+  <label>IP Zebra<input name="printer_ip" value="{{ config.get('printer_ip','') }}"></label>
+  <label>Porta Zebra<input name="printer_port" value="{{ config.get('printer_port','9100') }}"></label>
+  <label class="check"><input type="checkbox" name="auto_print_enabled" value="1" {% if config.get('auto_print_enabled')=='1' %}checked{% endif %}> Impressão automática via TCP/IP</label>
+  <div class="wide actions"><button class="btn primary">Salvar</button><a class="btn" href="{{ url_for('laudo_templates') }}">Modelos de laudo</a><a class="btn" href="{{ url_for('locations') }}">Locais</a><a class="btn" href="{{ url_for('types') }}">Tipos/avaliações</a></div>
+</form>
+</section>
+{% endblock %}

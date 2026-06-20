@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-head"><h1>{{ item.item_code }} - {{ item.name }}</h1><a class="btn" href="{{ url_for('inventory') }}">Voltar</a></div>
+<section class="panel details">
+  <p><strong>Categoria:</strong> {{ item.category or '-' }}</p>
+  <p><strong>Descrição:</strong> {{ item.description or '-' }}</p>
+  <p><strong>Saldo:</strong> {{ item.quantity }} {{ item.unit }} | <strong>Mínimo:</strong> {{ item.min_quantity }}</p>
+  <p><strong>Local:</strong> {{ item.location or '-' }}</p>
+  <p><strong>Fornecedor:</strong> {{ item.supplier or '-' }} | <strong>Custo:</strong> {{ '%.2f'|format(item.cost or 0) }}</p>
+  <p><strong>Origem:</strong> {% if item.origin_equipment_id %}#{{ item.origin_equipment_id }} {{ item.origin_equipment_type }} {{ item.origin_brand }} {{ item.origin_model }} · Serial {{ item.origin_serial }} · Patrimônio {{ item.origin_patrimony }}{% else %}-{% endif %}</p>
+  <div class="actions"><a class="btn" href="{{ url_for('inventory_movement', item_id=item.id, tipo='entrada') }}">Registrar entrada</a><a class="btn" href="{{ url_for('inventory_movement', item_id=item.id, tipo='saida') }}">Registrar saída</a><a class="btn" href="{{ url_for('inventory_movement', item_id=item.id, tipo='ajuste') }}">Ajustar saldo</a><a class="btn" href="{{ url_for('inventory_edit', item_id=item.id) }}">Editar</a></div>
+</section>
+<section class="panel"><h2>Histórico de movimentos</h2>
+<table><thead><tr><th>Data</th><th>Tipo</th><th>Qtd</th><th>Referência</th><th>Chamado</th><th>Técnico</th><th>Destino</th><th>Notas</th></tr></thead><tbody>
+{% for r in movements %}<tr><td>{{ r.performed_at }}</td><td>{{ r.movement_type }}</td><td>{{ r.quantity }}</td><td>{{ r.reference }}</td><td>{{ r.ticket }}</td><td>{{ r.performed_by }}</td><td>{{ r.target_brand }} {{ r.target_model }} {{ r.target_serial }} {{ r.target_patrimony }}</td><td>{{ r.notes }}</td></tr>{% endfor %}
+</tbody></table>
+</section>
+{% endblock %}

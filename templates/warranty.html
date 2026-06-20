@@ -1,0 +1,6 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Garantia - equipamento #{{ equipment.id }}</h1>
+<section class="panel"><p>Fabricante detectado: <strong>{{ manufacturer }}</strong></p><p>Serial: {{ equipment.serial }}</p>{% if last %}<p>Última consulta: {{ last.status }} · {{ last.end_date }} · {{ last.checked_at }}</p>{% endif %}</section>
+<section class="panel"><h2>Registro manual/confirmado</h2><form method="post" class="form-grid single"><label>Status<select name="status"><option>EM GARANTIA</option><option>FORA DE GARANTIA</option><option>INCONCLUSIVO</option></select></label><label>Vencimento<input type="date" name="end_date"></label><button class="btn primary">Salvar garantia</button></form></section>
+{% endblock %}

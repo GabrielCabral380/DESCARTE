@@ -1,0 +1,6 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-head"><h1>Verificação de integridade</h1><form method="post" action="{{ url_for('system_repair') }}"><button class="btn primary">Executar reparo</button></form></div>
+<section class="panel"><table><tr><th>Checagem</th><th>Resultado</th></tr>{% for k,v in checks %}<tr><td>{{ k }}</td><td>{{ v }}</td></tr>{% endfor %}</table></section>
+<section class="panel grid2"><div><h2>Patrimônios duplicados</h2><ul>{% for r in eq_dups %}<li>{{ r.patrimony }}: {{ r.c }}</li>{% else %}<li>Nenhum</li>{% endfor %}</ul></div><div><h2>Seriais duplicados</h2><ul>{% for r in serial_dups %}<li>{{ r.serial }}: {{ r.c }}</li>{% else %}<li>Nenhum</li>{% endfor %}</ul></div></section>
+{% endblock %}

@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+.DS_Store
+data/*.sqlite3*
+uploads/
+LAUDOS_GOOGLE_DRIVE/
+REPORTS/
+BACKUP/
+LOGS/
+MIRROR/
+ETIQUETAS_AUTO/
+CACHE_COMODATO/
+credentials/*.json

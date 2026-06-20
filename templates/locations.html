@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Locais de descarte</h1>
+<section class="notice">Qualquer usuário com permissão pode cadastrar locais. Apenas o usuário Gabriel pode remover ou desativar locais.</section>
+<form method="post" class="filters"><input name="name" placeholder="Novo local de descarte"><button class="btn primary">Adicionar</button></form>
+<section class="panel"><table><tr><th>ID</th><th>Nome</th><th>Ativo</th><th>Ação</th></tr>{% for r in rows %}<tr><td>{{ r.id }}</td><td>{{ r.name }}</td><td>{{ 'Sim' if r.active else 'Não' }}</td><td>{% if current_user['username'] == 'Gabriel' %}<form method="post" action="{{ url_for('location_delete', location_id=r.id) }}" onsubmit="return confirm('Remover/desativar este local?');"><button class="btn danger small" type="submit">Remover</button></form>{% else %}<span class="muted">Somente Gabriel</span>{% endif %}</td></tr>{% endfor %}</table></section>
+{% endblock %}

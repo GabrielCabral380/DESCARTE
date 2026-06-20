@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-head"><h1>Usuários e permissões</h1><a class="btn primary" href="{{ url_for('user_new') }}">Novo usuário</a></div>
+<section class="notice">O usuário mestre Gabriel não pode ser alterado, desativado ou ter senha modificada pela interface. Gabriel pode cadastrar usuários sem assinatura; os demais fluxos continuam exigindo assinatura.</section>
+<section class="panel"><table><thead><tr><th>Login</th><th>Nome</th><th>Dono</th><th>Estoque</th><th>Auditoria</th><th>Ativo</th><th>Assinatura</th><th>Ação</th></tr></thead><tbody>
+{% for u in rows %}<tr><td>{{ u['username'] }}{% if u.protected %} 🔒{% endif %}</td><td>{{ u.name }}</td><td>{{ 'Sim' if u['username'] == 'Gabriel' else 'Não' }}</td><td>{{ 'Sim' if u.can_manage_inventory else 'Não' }}</td><td>{{ 'Sim' if u.can_view_audit else 'Não' }}</td><td>{{ 'Sim' if u.active else 'Não' }}</td><td>{% if u.signature_path %}<a href="{{ url_for('serve_file', relative_path=u.signature_path) }}">Ver</a>{% else %}Não{% endif %}</td><td>{% if not u.protected %}<a href="{{ url_for('user_edit', user_id=u.id) }}">Editar</a>{% else %}Protegido{% endif %}</td></tr>{% endfor %}
+</tbody></table></section>
+{% endblock %}

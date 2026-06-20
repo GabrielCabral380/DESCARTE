@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-head"><h1>Saídas do estoque</h1><a class="btn" href="{{ url_for('inventory_outstock_csv') }}">Exportar CSV</a></div>
+<section class="panel"><table><thead><tr><th>Data</th><th>Item</th><th>Qtd</th><th>Chamado</th><th>Técnico</th><th>Alvo</th><th>Notas</th></tr></thead><tbody>
+{% for r in rows %}<tr><td>{{ r.performed_at }}</td><td>{{ r.item_code }} - {{ r.name }}</td><td>{{ r.quantity }}</td><td>{{ r.ticket }}</td><td>{{ r.performed_by }}</td><td>{{ r.target_brand }} {{ r.target_model }} {{ r.target_serial }} {{ r.target_patrimony }}</td><td>{{ r.notes }}</td></tr>{% endfor %}
+</tbody></table></section>
+{% endblock %}

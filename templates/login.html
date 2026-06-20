@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="login-card">
+  <h1>Descarte Web Enterprise</h1>
+  <p>Sistema integrado de controle de equipamentos descartados.</p>
+  <form method="post" class="form-grid single">
+    <label>Login<input name="username" autofocus required></label>
+    <label>Senha<input type="password" name="password" required></label>
+    <button class="btn primary" type="submit">Entrar</button>
+  </form>
+</div>
+{% endblock %}
